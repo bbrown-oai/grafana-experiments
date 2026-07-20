@@ -12,6 +12,7 @@ import {
   TimeRange,
 } from '@grafana/data';
 import { Trans, t } from '@grafana/i18n';
+import { LegendDisplayMode } from '@grafana/schema';
 import { GraphThresholdsStyleConfig, PanelChrome, PanelChromeProps } from '@grafana/ui';
 import { ExploreGraphStyle } from 'app/types/explore';
 
@@ -98,6 +99,12 @@ export const GraphContainer = ({
       {(innerWidth, innerHeight) => (
         <ExploreGraph
           graphStyle={graphStyle}
+          vizLegendOverrides={{
+            displayMode: LegendDisplayMode.Table,
+            calcs: ['mean', 'max', 'lastNotNull'],
+            sortBy: 'Mean',
+            sortDesc: true,
+          }}
           data={slicedData}
           height={innerHeight}
           width={innerWidth}

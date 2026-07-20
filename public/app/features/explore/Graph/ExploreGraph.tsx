@@ -1,5 +1,5 @@
 import { identity, isEqual, sortBy } from 'lodash';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import * as React from 'react';
 
 import {
@@ -154,6 +154,24 @@ export function ExploreGraph({
   const structureRev = useStructureRev(dataWithConfig);
 
   const previousHiddenFrames = useRef<string[] | undefined>(undefined);
+  const [legendSort, setLegendSort] = useState<Pick<VizLegendOptions, 'sortBy' | 'sortDesc'>>(() => ({
+    sortBy: vizLegendOverrides?.sortBy,
+    sortDesc: vizLegendOverrides?.sortDesc,
+  }));
+
+  const onToggleLegendSort = useCallback((sortKey: string) => {
+    setLegendSort(({ sortBy, sortDesc }) => {
+      if (sortKey !== sortBy) {
+        return { sortBy: sortKey, sortDesc: true };
+      }
+
+      if (sortDesc === false) {
+        return { sortBy: undefined, sortDesc: undefined };
+      }
+
+      return { sortBy, sortDesc: false };
+    });
+  }, []);
 
   useEffect(() => {
     if (!onHiddenSeriesChanged) {
@@ -178,6 +196,7 @@ export function ExploreGraph({
   const panelContext: PanelContext = {
     eventsScope: 'explore',
     eventBus,
+    onToggleLegendSort,
     // TODO: Re-enable DashboardCursorSync.Crosshair when #81505 is fixed
     sync: () => DashboardCursorSync.Off,
     onToggleSeriesVisibility(label: string, mode: SeriesVisibilityChangeMode) {
@@ -209,9 +228,10 @@ export function ExploreGraph({
         placement: 'bottom',
         calcs: [],
         ...vizLegendOverrides,
+        ...legendSort,
       },
     }),
-    [tooltipDisplayMode, vizLegendOverrides]
+    [legendSort, tooltipDisplayMode, vizLegendOverrides]
   );
 
   return (
